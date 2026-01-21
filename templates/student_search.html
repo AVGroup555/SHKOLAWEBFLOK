@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Поиск ученика{% endblock %}
+{% block body %}
+<style>
+    body {
+        background-image: url('{{ url_for('static', filename='img/background7.jpg') }}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+    }
+    .table th, .table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+    .table th {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<h1>Результаты поиска</h1>
+<h2>Ученик: {{ student.full_name }} (Класс: {{ student_class.name }})</h2>
+
+<!-- Оценки -->
+<h3>Оценки</h3>
+{% for subject in subjects %}
+    {% if grades_by_subject[subject.name] %}
+        <h4>{{ subject.name }}</h4>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Оценка</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grade in grades_by_subject[subject.name] %}
+                    <tr>
+                        <td>{{ grade.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ grade.value }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Нет оценок по предмету {{ subject.name }}.</p>
+    {% endif %}
+{% endfor %}
+
+<!-- Посещаемость -->
+<h3>Посещаемость</h3>
+{% for subject in subjects %}
+    {% if attendance_by_subject[subject.name] %}
+        <h4>{{ subject.name }}</h4>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Присутствие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attendance in attendance_by_subject[subject.name] %}
+                    <tr>
+                        <td>{{ attendance.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ 'Присутствовал' if attendance.present else 'Отсутствовал' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Нет записей о посещаемости по предмету {{ subject.name }}.</p>
+    {% endif %}
+{% endfor %}
+
+<a href="{{ url_for('class_list') }}" class="btn btn-primary mt-3">Вернуться к списку классов</a>
+{% endblock %}

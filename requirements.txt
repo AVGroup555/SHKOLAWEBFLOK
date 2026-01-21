@@ -1,0 +1,5 @@
+Flask==2.0.1
+Flask-SQLAlchemy==2.5.1
+reportlab==4.4.1
+numpy==2.0.5
+matplotlib==3.10.3

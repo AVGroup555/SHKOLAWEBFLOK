@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Прогноз{% endblock %}
+{% block body %}
+<style>
+    body {
+        background-image: url('{{ url_for('static', filename='img/background0.jpg') }}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+    }
+</style>
+<h1>Прогноз средней оценки</h1>
+
+<!-- Форма для выбора ученика и предмета -->
+<form method="get">
+    <div class="mb-3">
+        <label for="student_id" class="form-label">Ученик:</label>
+        <select class="form-select" id="student_id" name="student_id" required>
+            <option value="">-- Выберите ученика --</option>
+            {% for student in students %}
+                <option value="{{ student.id }}" {% if selected_student and selected_student.id == student.id %}selected{% endif %}>{{ student.full_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="subject_id" class="form-label">Предмет:</label>
+        <select class="form-select" id="subject_id" name="subject_id" required>
+            <option value="">-- Выберите предмет --</option>
+            {% for subject in subjects %}
+                <option value="{{ subject.id }}" {% if selected_subject and selected_subject.id == subject.id %}selected{% endif %}>{{ subject.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Показать прогноз</button>
+</form>
+
+<!-- Отображение результата прогноза -->
+{% if table_data %}
+    <div class="mt-4">
+        <h2>Прогноз для {{ selected_student.full_name }} по предмету {{ selected_subject.name }}</h2>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Фактическая оценка</th>
+                    <th>Прогнозная оценка</th>
+                    <th>Ошибка</th>
+                    <th>Абсолютная ошибка</th>
+                    <th>Квадратичная ошибка</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in table_data %}
+                    <tr>
+                        <td>{{ row.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ row.actual }}</td>
+                        <td>{{ row.forecast | round(2) if row.forecast else '-' }}</td>
+                        <td>{{ row.error | round(2) if row.error else '-' }}</td>
+                        <td>{{ row.abs_error | round(2) if row.abs_error else '-' }}</td>
+                        <td>{{ row.squared_error | round(2) if row.squared_error else '-' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Сводка</h3>
+        <p>Средняя абсолютная ошибка: {{ mean_absolute_error | round(2) if mean_absolute_error else 'Н/Д' }}</p>
+        <p>Средняя квадратичная ошибка: {{ mean_squared_error | round(2) if mean_squared_error else 'Н/Д' }}</p>
+        <p>Прогноз следующей оценки: {{ future_forecast | round(2) if future_forecast else 'Недостаточно данных' }}</p>
+
+        <div class="chart-container" style="position: relative; height:40vh; width:80vw">
+            <canvas id="forecastChart"></canvas>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: {{ chart_labels | tojson }},
+                    datasets: [
+                        {
+                            label: 'Фактические оценки',
+                            data: {{ chart_actuals | tojson }},
+                            borderColor: 'blue',
+                            fill: false
+                        },
+                        {
+                            label: 'Прогнозные оценки',
+                            data: {{ chart_forecasts | tojson }},
+                            borderColor: 'red',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: false, min: 0, max: 5 }
+                    }
+                }
+            });
+        </script>
+    </div>
+{% endif %}
+{% endblock %}
